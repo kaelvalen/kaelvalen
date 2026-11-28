@@ -50,7 +50,6 @@ NOESIS tried to inject retrieved memory (a Titans-style associative matrix with 
 - [latch-lang](https://github.com/kaelvalen/latch-lang): a programming language written in Rust (tree-walk interpreter and bytecode VM behind one frontend). On crates.io.
 - [measure](https://github.com/kaelvalen/measure): Claude Code plugin for performance work — profile first, prove a speedup with an interleaved A/B benchmark and a bootstrap CI.
 - [connor](https://github.com/kaelvalen/connor): terminal-native CI/CD runner in Rust. TOML config, DAG-parallel execution, no server.
-- [weave](https://github.com/kaelvalen/weave): local-first, plugin-based productivity app. Tauri, React, Rust.
 - [nanonet](https://github.com/kaelvalen/nanonet): distributed service monitoring. Go backend, Rust agents, React frontend (~70k lines). Archived.
 
 ---

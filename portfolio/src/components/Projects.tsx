@@ -20,7 +20,6 @@ const onMap: (Project & { id: BasinId })[] = [
 const also: Project[] = [
   { name: "trainscope", since: "2026-05", stack: "Python", status: "PyPI", href: "https://pypi.org/project/trainscope/" },
   { name: "engram", stack: "PyTorch", status: "public", href: "https://github.com/kaelvalen/engram" },
-  { name: "weave", stack: "Tauri, React, Rust", status: "active", href: "https://github.com/kaelvalen/weave" },
   { name: "beyond_transformer", stack: "PyTorch", status: "superseded", href: "https://github.com/kaelvalen/beyond_transformer" },
   { name: "nanonet", stack: "Go, Rust, TypeScript", status: "archived", href: "https://github.com/kaelvalen/nanonet" },
 ];

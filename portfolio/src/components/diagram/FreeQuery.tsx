@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 
 /** A stored fact as the router sees it: subject, relation keys (templates with [X]), answer. */
-export type RoutedFact = { id: number; subject: string; keys: string[]; answer: string; adapter: boolean };
+export type RoutedFact = { id: number; subject: string; keys: string[]; answer: string };
 
 // transformers.js and the encoder load only when the reader asks for them; nothing is bundled.
 const LIB = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/dist/transformers.web.min.js";
