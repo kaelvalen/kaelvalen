@@ -9,7 +9,7 @@ export const OG_IMAGE = {
   url: "/og.png",
   width: 1200,
   height: 630,
-  alt: "kael valen: a loss surface whose basins are RELIC, Weightsmith and the rest of the work",
+  alt: "kael valen: a ray-traced black hole with a glowing disk beside the name and a line about RELIC and Weightsmith",
 };
 
 export const OG_BASE: NonNullable<Metadata["openGraph"]> = {
