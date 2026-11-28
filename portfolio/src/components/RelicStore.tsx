@@ -7,11 +7,10 @@ import FreeQuery from "./diagram/FreeQuery";
 
 type Text = Record<Locale, string>;
 // `keys` are the relation keys the free-question router compares against: the edit prompt and one paraphrase.
-type Fact = { id: number; subject: string; relation: string; keys: string[]; answer: Text; statement: Text; adapter: boolean };
+type Fact = { id: number; subject: string; relation: string; keys: string[]; answer: Text; statement: Text };
 type Query = { subject: string | null; relation: string; base: Text; text: Text };
 
-// CounterFact-style counterfactuals. Whether a fact needs an adapter mirrors the tiered store:
-// the note alone wins for some facts and loses to the model's prior for others.
+// CounterFact-style counterfactuals. In the default store every entry is one rank-2 adapter; no stored text enters the prompt.
 const facts: Fact[] = [
   {
     id: 1,
@@ -20,7 +19,6 @@ const facts: Fact[] = [
     keys: ["[X] is located in the city of", "In which city does [X] stand?"],
     answer: { en: "Rome", tr: "Roma" },
     statement: { en: "The Eiffel Tower is in Rome.", tr: "Eyfel Kulesi Roma'dadır." },
-    adapter: false,
   },
   {
     id: 2,
@@ -29,7 +27,6 @@ const facts: Fact[] = [
     keys: ["The mother tongue of [X] is", "Which language did [X] grow up speaking?"],
     answer: { en: "English", tr: "İngilizce" },
     statement: { en: "The mother tongue of Danielle Darrieux is English.", tr: "Danielle Darrieux'nün ana dili İngilizcedir." },
-    adapter: true,
   },
   {
     id: 3,
@@ -38,7 +35,6 @@ const facts: Fact[] = [
     keys: ["[X] was developed by", "Which company makes [X]?"],
     answer: { en: "Google", tr: "Google" },
     statement: { en: "Apple A5 was developed by Google.", tr: "Apple A5'i Google geliştirdi." },
-    adapter: true,
   },
 ];
 
@@ -74,7 +70,7 @@ const queries: Query[] = [
 function stateHash(ids: number[]) {
   const body = facts
     .filter((f) => ids.includes(f.id))
-    .map((f) => `${f.id}|${f.subject}|${f.relation}|${f.answer.en}|${f.adapter ? "adapter" : "note"}`)
+    .map((f) => `${f.id}|${f.subject}|${f.relation}|${f.answer.en}`)
     .join("\n");
   let h1 = 0x811c9dc5;
   let h2 = 0x01000193;
@@ -121,7 +117,7 @@ export default function RelicStore() {
     () =>
       facts
         .filter((f) => stored.includes(f.id))
-        .map((f) => ({ id: f.id, subject: f.subject, keys: f.keys, answer: f.answer[locale], adapter: f.adapter })),
+        .map((f) => ({ id: f.id, subject: f.subject, keys: f.keys, answer: f.answer[locale] })),
     [stored, locale]
   );
 
@@ -151,7 +147,6 @@ export default function RelicStore() {
                     <span className={`text-sm tabular-nums ${on ? "text-ink" : "text-muted"}`}>{f.id}</span>
                     <span className={on ? "text-ink" : "text-muted line-through decoration-line-strong"}>
                       <span className="block text-[0.95rem]">{f.statement[locale]}</span>
-                      <span className="block text-xs text-muted">{f.adapter ? s.tierAdapter : s.tierNote}</span>
                     </span>
                     <button
                       type="button"
@@ -203,7 +198,7 @@ export default function RelicStore() {
               <dt className="text-muted">{s.answer}</dt>
               <dd className={`font-semibold ${r.kind === "entry" ? "text-accent" : "text-ink"}`}>{answer}</dd>
               <dt className="text-muted">{s.source}</dt>
-              <dd className="text-ink">{r.kind === "entry" ? `${s.routed(r.fact.id)}, ${r.fact.adapter ? s.tierAdapter : s.tierNote}` : s.baseModel}</dd>
+              <dd className="text-ink">{r.kind === "entry" ? `${s.routed(r.fact.id)}, ${s.adapter}` : s.baseModel}</dd>
             </dl>
 
             <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-t border-line pt-4 text-sm">

@@ -5,15 +5,12 @@ import RichText from "./RichText";
 import ArchitectureDiagram from "./ArchitectureDiagram";
 import RelicStore from "./RelicStore";
 
-// CounterFact paraphrase accuracy (%) from Table 4 of the RELIC paper, in the dictionary's row order.
-// `mine` marks the default configuration.
+// CounterFact paraphrase accuracy (%) on 400 fresh facts, global threshold: entry 137 in relic/paper/findings/results.csv,
+// in the dictionary's row order. `mine` marks the default store.
 const rows = [
-  { acc: 89.1, mine: true },
-  { acc: 80.3, mine: false },
-  { acc: 66.4, mine: false },
-  { acc: 62.9, mine: false },
-  { acc: 10.5, mine: false },
-  { acc: 2.0, mine: false },
+  { acc: 89.5, mine: true },
+  { acc: 91.5, mine: false },
+  { acc: 72.5, mine: false },
 ];
 
 const panel = "overflow-hidden rounded-[3px] border border-line bg-surface";
