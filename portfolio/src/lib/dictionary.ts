@@ -37,7 +37,7 @@ export const en = {
     alias: "kael valen",
     role: "ML systems researcher",
     place: "Mehmet Arda Hakbilen, Ankara",
-    lead: "I work on machine learning systems. Lately that means RELIC, which teaches a frozen language model a new fact and can later make it forget that fact exactly, and Weightsmith, a workbench where a model drawn as a graph becomes readable PyTorch, trains on a local GPU, and is caught going wrong before the loss spikes.",
+    lead: "I work on machine learning systems. RELIC teaches a frozen language model a fact and can take it back exactly. goodnight and Weightsmith catch a training run before it fails.",
     sceneLabel: "A non-rotating black hole with a thin glowing disk, ray-traced live. Light bends around it, so the far side of the disk shows above the dark shadow.",
     note: "A non-rotating black hole, ray-traced in your browser: every pixel follows a bent light path. The side of the disk turning toward you is bluer and brighter. Click to drop a test particle; drag to throw one.",
     sceneLabelDay: "The same black hole drawn in ink on white paper, dot by dot, as Jean-Pierre Luminet drew the first image of one in 1979.",
@@ -45,52 +45,46 @@ export const en = {
     particle: (kind: "fell" | "captured" | "escaped", orbits: number) =>
       kind === "fell" ? "The particle fell straight in." : kind === "captured" ? `Captured after ${orbits === 0 ? "less than one orbit" : orbits === 1 ? "one orbit" : `${orbits} orbits`}.` : "The particle escaped.",
     ctaPrimary: "Read about the research",
-    install: "git clone https://github.com/kaelvalen/weightsmith",
-    installLabel: "Copy the install command",
-    installCopied: "Copied",
   },
 
   research: {
     heading: "Changing what a frozen model knows, and catching runs before they fail.",
-    paragraphs: [
+    relicTitle: "Giving a frozen model a fact, and taking it back",
+    relic: [
       [
         { t: "RELIC", href: RELIC },
-        " asks how a frozen language model can take in facts after deployment and give them back. Each fact is its own entry: a rank-2 LoRA adapter of 373 KB, trained on the fact and on the base model's own rewrites of its prompt, with a KL penalty toward the base. No stored text enters the prompt. An adapter is committed only if its divergence on 40 held-out canary prompts stays below a calibrated limit; a rejected one is retrained with another seed, then a stronger anchor.",
+        " teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 373 KB adapter; the base model never changes, and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to its fact. In a 1,000-fact store, all 100 facts I deleted went back to the base model's answer.",
       ],
       [
-        "A router whose parameters are fixed before any fact is stored (a relation encoder trained offline on relation triplets, then frozen) applies at most one entry per query. Removing a fact and naming the fact behind an answer are therefore exact by construction.",
+        "The open problem is leakage: 18.1% of natural questions about a closely related attribute of a stored subject get the stored answer. This version also missed a margin I had registered beforehand. An earlier one, which put each fact in the prompt as a note, answers 2.0 points more CounterFact paraphrases (lower bound −4.5, margin −3). I kept the simpler design, where a question sent to the wrong fact does less damage.",
       ],
+    ] as Rich[],
+    details: "How it works, and the fine print",
+    notMeasured: "not measured",
+    runsTitle: "Catching a run before it fails",
+    runs: [
       [
-        "In a pre-registered study on Qwen2.5-1.5B-Instruct, with 800 CounterFact and zsRE facts that no design decision had seen, the store answers 98.6% of edit prompts, 89.5% of CounterFact paraphrases and 94.3% of zsRE paraphrases. It missed its registered margin against the earlier store, which also put each fact in the prompt as a note: 2.0 points lower on CounterFact paraphrases, with a lower bound of −4.5 against a margin of −3. I made it the default anyway, for the simpler design and a cheaper wrong route: on the 1,000-fact CounterFact store, a query sent to the wrong entry keeps 55.8% of the base model's correct answers, against 36.9% with the note. The open problem is leakage into neighboring relations: even with per-relation thresholds, 18.1% of natural questions about a closely related attribute of a stored subject get the stored answer.",
+        { t: "goodnight", href: GOODNIGHT },
+        " is the check before the run. It runs the real training script for a few minutes, names the line where the first NaN appears, measures how close the learning rate is to diverging, and reaches the checkpoint code in minutes instead of hours. It works on a single device for now.",
       ],
       [
         { t: "Weightsmith", href: WEIGHTSMITH },
-        " is where the models get built and trained. The source of truth is a typed graph, not code: it validates shapes as you draw, compiles to plain PyTorch you can read and export, and trains on a local GPU, each run identified by the hashes of its graph, config, data and seed. Every run is recorded by ",
+        " is where the models get built: a typed graph that compiles to readable PyTorch and trains on a local GPU. Its recorder, ",
         { t: "trainscope", href: TRAINSCOPE },
-        ", its post-mortem flight recorder for loss spikes (still on PyPI on its own). On a real loss explosion of a small GPT-2 trained on wikitext-2, its CUSUM change-point detector fired 9 to 11 steps before the loss diverged, and activation kurtosis crossed its baseline 15 to 17 steps before, in 3 of 3 seeds. When a run spikes, Weightsmith outlines on the canvas the node whose layer crossed 3σ first, and the spike story follows the cascade from loss shift to gradient explosion.",
-      ],
-      [
-        { t: "goodnight", href: GOODNIGHT },
-        " is the check before the run. It runs the real training script for a few minutes under probes: it names the line where the first NaN appears, measures how far the learning rate is from diverging, extrapolates memory and disk growth, and reaches the end-of-epoch and checkpoint code in the first minutes instead of the first hours. What it could not check, it lists. It covers a single device; distributed training is not supported yet.",
+        ", watches every run. When a small GPT-2 blew up on wikitext-2, the detector fired 9 to 11 steps before the loss diverged.",
       ],
     ] as Rich[],
-    marginalia: "Notes",
-    references: "References",
-    figDiagram: "Fig. 1",
-    figDiagramCaption: "The two instruments. Switch between Weightsmith's trainscope recorder and the RELIC architecture.",
+    figRecorder: "Fig. 2",
+    figRecorderCaption: "The recorder's detector on a simulated run. Raise the learning rate and see whether the alarm comes before the spike.",
     notes: [
       "removal is deletion: on the 1,000-fact CounterFact store all 100 removed facts return to the base model's answer, the other facts keep 99.8% of theirs, and a removal takes about 1.7 ms.",
       "the divergence check uses 40 held-out canary prompts; the two training prompts understate an adapter's effect about seventeen-fold.",
       "the adapter is rank 2 on q_proj and v_proj in all 28 layers, trained with LoRA+ and stored in int8: 373 KB, 23 times smaller than the rank-16 adapters of the earlier stores. On fresh facts 4.8% need a retry on the ladder, and 1 of 800 got no entry at all.",
       "the relation encoder generalises: paraphrase routing is 0.988 on phrasings it was trained on, 0.960 on unseen phrasings and 0.838 on relations it never saw.",
-    ],
-    links: [
-      { label: "github.com/kaelvalen/relic", note: "knowledge updates for frozen LMs", href: RELIC },
-      { label: "github.com/kaelvalen/weightsmith", note: "graph to PyTorch, training, diagnosis", href: WEIGHTSMITH },
-      { label: "github.com/kaelvalen/goodnight", note: "pre-flight check for training runs", href: GOODNIGHT },
+      "for comparison, on edit prompts under the chat template GRACE answers 2.5% and WISE 12.5% after its merge (EasyEdit, 200 sequential edits), and neither can remove a single edit.",
     ],
     store: {
-      fig: "Fig. 2",
+      fig: "Fig. 1",
       title: "A store you can edit.",
       body: "Add counterfactual facts, ask questions, then remove the facts again. Every answer names the entry that produced it. Remove an entry and the base model's answer comes back; empty the store and its hash matches the empty store's.",
       facts: "Facts",
@@ -129,17 +123,9 @@ export const en = {
       note: "A toy that runs in your browser: hand-written relation keys stand in for the trained relation encoder, and the answers are fixed. The add, serve and remove logic follows the paper.",
     },
     benchFig: "Table 1",
-    benchTitle: "Paraphrase accuracy on 400 fresh CounterFact facts, Qwen2.5-1.5B-Instruct, served through the router",
-    benchConfig: "method",
-    benchAcc: "paraphrase (%)",
-    benchRows: [
-      "RELIC, default: rank-2 adapter, no note",
-      "RELIC, earlier store: adapter and note",
-      "RELIC, first recipe: adapter without rewrites",
-    ],
-    specsTitle: "Setup",
-    specs:
-      "Facts no design decision had seen, scored at a word boundary in free generation, global routing threshold. Pre-registered; from Table 2 of the paper. For comparison on edit prompts under the chat template, GRACE and WISE (EasyEdit, 200 sequential edits) answer 2.5% and 12.5% after the merge, and neither can remove a single edit.",
+    benchTitle: "The current store on 800 facts no design decision had seen (400 per dataset), in %. Qwen2.5-1.5B-Instruct, pre-registered.",
+    benchReading: "reading",
+    benchRows: ["Edit prompts answered", "Paraphrases answered", "Closely related questions that wrongly get the stored answer"],
   },
 
   projects: {
@@ -193,7 +179,7 @@ export const en = {
     commands: "Commands",
     categories: { navigation: "navigation", repositories: "repositories", action: "action" },
     items: {
-      research: { title: "Research", desc: "RELIC, Weightsmith, the recorder and the editable store" },
+      research: { title: "Research", desc: "RELIC and its editable store, goodnight, Weightsmith and the recorder" },
       projects: { title: "Work", desc: "Every project, the live ones first" },
       contact: { title: "Contact", desc: "Email and links" },
       relic: { title: "relic repository", desc: "Open github.com/kaelvalen/relic in new tab" },
@@ -207,10 +193,6 @@ export const en = {
   },
 
   diagram: {
-    title: "System architecture & flight recorder",
-    tablist: "Project diagrams",
-    tabRecorder: "Weightsmith recorder",
-    tabRelic: "RELIC",
     relic: {
       intro: "The base model stays frozen. Each fact is an entry; three operations act on the store.",
       opsLabel: "Store operations",
@@ -298,7 +280,7 @@ export const tr: Dict = {
     alias: "kael valen",
     role: "ML sistemleri araştırmacısı",
     place: "Mehmet Arda Hakbilen, Ankara",
-    lead: "Makine öğrenmesi sistemleri üzerinde çalışıyorum. Bu aralar iki şeyle uğraşıyorum. RELIC dondurulmuş bir dil modeline yeni bir bilgi öğretiyor ve gerekirse o bilgiyi iz bırakmadan unutturuyor. Weightsmith ise graph olarak çizilen bir modeli okunabilir PyTorch'a çeviriyor, yerel GPU'da eğitiyor ve eğitimin ters gittiğini loss patlamadan önce fark ediyor.",
+    lead: "Makine öğrenmesi sistemleri üzerinde çalışıyorum. RELIC dondurulmuş bir dil modeline bir olgu öğretiyor ve onu kesin olarak geri alabiliyor. goodnight ve Weightsmith ise eğitimi çökmeden yakalıyor.",
     sceneLabel: "Dönmeyen, ince ve parlayan bir diski olan kara delik; canlı ışın izlemeyle çiziliyor. Işık etrafında büküldüğü için diskin arka yüzü karanlık gölgenin üstünde görünüyor.",
     note: "Dönmeyen bir kara delik, tarayıcında ışın izlenerek çiziliyor: her piksel bükülmüş bir ışık yolunu izliyor. Diskin sana doğru dönen yanı daha mavi ve daha parlak. Bir test parçacığı bırakmak için tıkla, fırlatmak için sürükle.",
     sceneLabelDay: "Aynı kara delik, beyaz kâğıda mürekkeple nokta nokta çizilmiş; Jean-Pierre Luminet'nin 1979'daki ilk kara delik görüntüsünü çizdiği gibi.",
@@ -306,52 +288,46 @@ export const tr: Dict = {
     particle: (kind: "fell" | "captured" | "escaped", orbits: number) =>
       kind === "fell" ? "Parçacık doğrudan içeri düştü." : kind === "captured" ? `${orbits === 0 ? "Bir turu tamamlamadan" : `${orbits} turdan sonra`} yutuldu.` : "Parçacık kaçtı.",
     ctaPrimary: "Araştırma hakkında",
-    install: "git clone https://github.com/kaelvalen/weightsmith",
-    installLabel: "Kurulum komutunu kopyala",
-    installCopied: "Kopyalandı",
   },
 
   research: {
     heading: "Dondurulmuş bir modelin bildiğini değiştirmek, eğitimi çökmeden yakalamak.",
-    paragraphs: [
+    relicTitle: "Dondurulmuş bir modele bilgi vermek ve geri almak",
+    relic: [
       [
         { t: "RELIC", href: RELIC },
-        " şu soruya yanıt arıyor: dondurulmuş bir dil modeli, kullanıma alındıktan sonra yeni olguları nasıl öğrenebilir ve gerektiğinde nasıl geri bırakabilir? Her olgu ayrı bir kayıt: olgunun kendisi ve temel modelin o olgunun prompt'unu yeniden yazdığı cümleler üzerinde, temel modele doğru KL cezasıyla eğitilmiş 373 KB'lık rank-2 bir LoRA adapter. Prompt'a hiçbir kayıtlı metin girmiyor. Adapter, ayrılmış (held-out) 40 canary prompt üzerindeki ıraksaması kalibre edilmiş bir sınırın altında kalırsa kaydediliyor; reddedilen adapter önce başka bir seed'le, sonra daha güçlü bir çapayla yeniden eğitiliyor.",
+        " dondurulmuş bir dil modeline yeni bir olgu öğretiyor, sonra o olguyu kesin olarak silebiliyor. Her olgu 373 KB'lık ayrı bir adapter; temel model hiç değişmiyor, prompt'a kayıtlı metin girmiyor. Yönlendirici her soruya en fazla bir olgu uyguladığı için her cevabın hangi olgudan geldiği belli. 1.000 olguluk depoda sildiğim 100 olgunun hepsi temel modelin cevabına döndü.",
       ],
       [
-        "Parametreleri hiçbir olgu eklenmeden önce sabitlenen bir yönlendirici (router; ilişki üçlüleri üzerinde önceden eğitilip dondurulmuş bir ilişki kodlayıcısı) her sorguya en fazla bir kayıt uyguluyor. Bu yüzden bir olguyu silmek ve bir cevabın hangi olgudan geldiğini göstermek yapı gereği kesin.",
+        "Açık problem sızıntı: kayıtlı bir öznenin yakın bir özelliğini soran doğal soruların %18,1'i kayıtlı cevabı alıyor. Bu sürüm, önceden kaydettiğim bir marjı da tutturamadı. Her olguyu prompt'a not olarak ekleyen önceki sürüm, CounterFact parafrazlarının 2,0 puan fazlasını yanıtlıyor (alt sınır −4,5, marj −3). Yine de sade tasarımda kaldım, çünkü yanlış olguya giden bir soru burada daha az zarar veriyor.",
       ],
+    ] as Rich[],
+    details: "Nasıl çalışıyor, ayrıntılar",
+    notMeasured: "ölçülmedi",
+    runsTitle: "Eğitimi çökmeden yakalamak",
+    runs: [
       [
-        "Qwen2.5-1.5B-Instruct üzerinde yapılan ön kayıtlı (pre-registered) çalışmada, hiçbir tasarım kararında görülmemiş 800 CounterFact ve zsRE olgusunda depo, düzenleme prompt'larının %98,6'sını, CounterFact parafrazlarının %89,5'ini ve zsRE parafrazlarının %94,3'ünü doğru yanıtlıyor. Her olguyu ayrıca not olarak prompt'a koyan önceki depoya karşı ön kayıttaki payı tutturamadı: CounterFact parafrazlarında 2,0 puan geride, alt sınırı −4,5, pay −3. Yine de varsayılan yaptım, çünkü tasarım daha sade ve yanlış yönlendirme daha ucuz: 1.000 olguluk CounterFact deposunda yanlış kayda giden bir sorgu, temel modelin doğru cevaplarının %55,8'ini koruyor; notla bu oran %36,9. Açık problem komşu ilişkilere sızıntı: ilişki başına eşiklerle bile, kayıtlı bir öznenin yakın bir özelliğini soran doğal soruların %18,1'i kayıtlı cevabı alıyor.",
+        { t: "goodnight", href: GOODNIGHT },
+        " eğitimden önceki kontrol. Gerçek eğitim script'ini birkaç dakika çalıştırıyor, ilk NaN'ın çıktığı satırı gösteriyor, learning rate'in ıraksamaya ne kadar yakın olduğunu ölçüyor ve checkpoint koduna saatler yerine dakikalar içinde ulaşıyor. Şimdilik tek cihazda çalışıyor.",
       ],
       [
         { t: "Weightsmith", href: WEIGHTSMITH },
-        " modellerin kurulup eğitildiği yer. Kaynak kod değil, tipli bir graph: çizerken boyutları doğruluyor, okunabilir ve dışa aktarılabilir PyTorch'a derleniyor, yerel GPU'da eğitiliyor; her run graph'ının, ayarlarının, verisinin ve seed'inin hash'leriyle tanımlanıyor. Her run'ı ",
+        " modellerin kurulduğu yer: okunabilir PyTorch'a derlenen ve yerel GPU'da eğitilen tipli bir graph. Kayıt aracı ",
         { t: "trainscope", href: TRAINSCOPE },
-        " kaydediyor: loss spike'lar için olay sonrası (post-mortem) çalışan kara kutusu (PyPI'da tek başına da kurulabiliyor). wikitext-2 üzerinde eğitilen küçük bir GPT-2'nin gerçek bir loss patlamasında CUSUM tabanlı değişim noktası (change-point) dedektörü loss ıraksamadan 9 ila 11 adım önce tetiklendi; aktivasyon basıklığı (kurtosis) ise 3 seed'in üçünde de 15 ila 17 adım önce kendi taban çizgisini aştı. Bir eğitimde spike olduğunda Weightsmith, katmanı 3σ'yı ilk aşan node'u canvas'ta çerçeveliyor; spike hikâyesi de loss kaymasından gradyan patlamasına uzanan zinciri izliyor.",
-      ],
-      [
-        { t: "goodnight", href: GOODNIGHT },
-        " eğitimden önceki kontrol. Gerçek eğitim script'ini birkaç dakika boyunca ölçüm altında çalıştırıyor: ilk NaN'ın çıktığı satırı gösteriyor, learning rate'in ıraksamaya ne kadar yakın olduğunu ölçüyor, bellek ve disk büyümesinin nereye varacağını hesaplıyor, epoch sonu ve checkpoint kodunu saatler sonra değil ilk dakikalarda çalıştırıyor. Kontrol edemediklerini de ayrıca listeliyor. Tek cihazda çalışıyor; dağıtık eğitimi henüz desteklemiyor.",
+        " her eğitimi izliyor. wikitext-2 üzerinde eğitilen küçük bir GPT-2 patladığında dedektör, loss ıraksamadan 9 ila 11 adım önce tetiklendi.",
       ],
     ] as Rich[],
-    marginalia: "Notlar",
-    references: "Kaynaklar",
-    figDiagram: "Şekil 1",
-    figDiagramCaption: "İki araç. Weightsmith'in trainscope kayıt aracı ile RELIC mimarisi arasında geçiş yapabilirsin.",
+    figRecorder: "Şekil 2",
+    figRecorderCaption: "Kayıt aracının dedektörü simüle bir eğitimde. Learning rate'i yükselt, alarmın spike'tan önce gelip gelmediğine bak.",
     notes: [
       "silmek, kaydı silmek demek: 1.000 olguluk CounterFact deposunda silinen 100 olgunun tamamı temel modelin cevabına geri dönüyor, diğer olgular cevaplarının %99,8'ini koruyor; tek bir silme yaklaşık 1,7 ms sürüyor.",
       "ıraksama denetimi ayrılmış 40 canary prompt kullanıyor; eğitimde kullanılan iki prompt, bir adapter'ın etkisini yaklaşık on yedi kat küçük gösteriyor.",
       "adapter 28 katmanın hepsinde q_proj ve v_proj üzerinde rank 2, LoRA+ ile eğitiliyor ve int8 olarak saklanıyor: 373 KB, önceki depolardaki rank-16 adapter'lardan 23 kat küçük. Yeni olguların %4,8'i merdivende yeniden denemeye ihtiyaç duyuyor; 800 olgudan 1'i hiç kayıt alamadı.",
       "ilişki kodlayıcısı genelleşiyor: parafraz yönlendirmesi eğitildiği ifadelerde 0,988, görmediği ifadelerde 0,960, hiç görmediği ilişkilerde 0,838.",
-    ],
-    links: [
-      { label: "github.com/kaelvalen/relic", note: "dondurulmuş dil modelleri için bilgi güncelleme", href: RELIC },
-      { label: "github.com/kaelvalen/weightsmith", note: "graph'tan PyTorch'a, eğitim, teşhis", href: WEIGHTSMITH },
-      { label: "github.com/kaelvalen/goodnight", note: "eğitim öncesi kontrol", href: GOODNIGHT },
+      "karşılaştırma için: sohbet şablonunda düzenleme prompt'larında GRACE %2,5, WISE ise birleştirmeden sonra %12,5 doğru yanıtlıyor (EasyEdit, 200 ardışık düzenleme); ikisi de tek bir düzenlemeyi geri alamıyor.",
     ],
     store: {
-      fig: "Şekil 2",
+      fig: "Şekil 1",
       title: "Düzenlenebilir bir depo.",
       body: "Karşı-olgusal (counterfactual) bilgiler ekle, sorular sor, ardından bu bilgileri sil. Her cevap, onu üreten kaydı gösteriyor. Bir kaydı sildiğinde temel modelin cevabı geri geliyor; depo boşaldığında durum özeti (hash), boş deponun özetiyle birebir aynı oluyor.",
       facts: "Olgular",
@@ -390,17 +366,9 @@ export const tr: Dict = {
       note: "Tarayıcında çalışan basit bir model: eğitilmiş ilişki kodlayıcısı (relation encoder) yerine elle yazılmış ilişki anahtarları kullanılıyor ve cevaplar sabit. Ekleme, sorgulama ve silme mantığı makaledekiyle aynı.",
     },
     benchFig: "Tablo 1",
-    benchTitle: "400 yeni CounterFact olgusunda parafraz doğruluğu; Qwen2.5-1.5B-Instruct, yönlendirici üzerinden",
-    benchConfig: "yöntem",
-    benchAcc: "parafraz (%)",
-    benchRows: [
-      "RELIC, varsayılan: rank-2 adapter, not yok",
-      "RELIC, önceki depo: adapter ve not",
-      "RELIC, ilk tarif: yeniden yazımsız adapter",
-    ],
-    specsTitle: "Deney düzeni",
-    specs:
-      "Hiçbir tasarım kararında görülmemiş olgular; serbest üretimde kelime sınırında puanlandı, genel yönlendirme eşiğiyle. Ön kayıtlı; makalenin 2. tablosundan. Karşılaştırma için sohbet şablonunda düzenleme prompt'larında GRACE ve WISE (EasyEdit, 200 ardışık düzenleme) %2,5 ve birleştirmeden sonra %12,5 doğru yanıtlıyor; ikisi de tek bir düzenlemeyi geri alamıyor.",
+    benchTitle: "Şimdiki depo, hiçbir tasarım kararında görülmemiş 800 olguda (veri seti başına 400), %. Qwen2.5-1.5B-Instruct, ön kayıtlı.",
+    benchReading: "ölçüm",
+    benchRows: ["Yanıtlanan düzenleme prompt'ları", "Yanıtlanan parafrazlar", "Yanlışlıkla kayıtlı cevabı alan yakın sorular"],
   },
 
   projects: {
@@ -454,7 +422,7 @@ export const tr: Dict = {
     commands: "Komutlar",
     categories: { navigation: "gezinme", repositories: "depolar", action: "eylem" },
     items: {
-      research: { title: "Araştırma", desc: "RELIC, Weightsmith, kayıt aracı ve düzenlenebilir depo" },
+      research: { title: "Araştırma", desc: "RELIC ve düzenlenebilir deposu, goodnight, Weightsmith ve kayıt aracı" },
       projects: { title: "İşler", desc: "Bütün projeler, önce yaşayanlar" },
       contact: { title: "İletişim", desc: "E-posta ve bağlantılar" },
       relic: { title: "relic deposu", desc: "github.com/kaelvalen/relic adresini yeni sekmede aç" },
@@ -468,10 +436,6 @@ export const tr: Dict = {
   },
 
   diagram: {
-    title: "Sistem mimarisi ve kayıt aracı",
-    tablist: "Proje diyagramları",
-    tabRecorder: "Weightsmith kayıt aracı",
-    tabRelic: "RELIC",
     relic: {
       intro: "Temel model dondurulmuş halde kalıyor. Her olgu bir kayıt olarak tutuluyor ve depo üzerinde üç işlem tanımlı.",
       opsLabel: "Depo işlemleri",

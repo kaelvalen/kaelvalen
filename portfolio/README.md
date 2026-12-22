@@ -19,9 +19,9 @@ The page is a loss surface, seen at night or by day.
 ## Figures that compute
 
 - **The map** (`components/Hero.tsx`): contours, descent and sky from `lib/landscape.ts`, all unit-tested (`tests/unit/landscape.test.ts`): contour points lie on their level, a ball dropped near any basin settles in it, the sun is up and down at the right hours in Ankara, the moon is full and new on the right dates.
-- **Fig. 1, flight recorder** (`diagram/FlightRecorder.tsx`, `src/workers/recorder.ts`): a simulated training run streams into a real one-sided CUSUM detector (`src/lib/cusum.ts`) in a Web Worker. Raise the learning rate and watch the alarm land before the spike. The run is simulated; the detector is not, and its claims are unit-tested: no false alarm in 300 nominal runs, an alarm before the spike at every surge from 1.3× to 5×.
-- **Fig. 1, RELIC** (`diagram/RelicPanel.tsx`): the three store operations as plotted flows, following Algorithm 1 of the paper.
-- **Fig. 2, a store you can edit** (`RelicStore.tsx`): add and remove counterfactual facts, see which entry answered and the state hash return to the empty store's. Optionally load a general-purpose sentence encoder (all-MiniLM-L6-v2 via transformers.js, about 23 MB, fetched only on request) and ask free questions, routed by cosine against the entry's relation keys at the paper's τ = 0.75.
+- **Fig. 2, flight recorder** (`diagram/FlightRecorder.tsx`, `src/workers/recorder.ts`): a simulated training run streams into a real one-sided CUSUM detector (`src/lib/cusum.ts`) in a Web Worker. Raise the learning rate and watch the alarm land before the spike. The run is simulated; the detector is not, and its claims are unit-tested: no false alarm in 300 nominal runs, an alarm before the spike at every surge from 1.3× to 5×.
+- **How RELIC works** (`diagram/RelicPanel.tsx`, behind the disclosure): the three store operations as plotted flows, following Algorithm 1 of the paper.
+- **Fig. 1, a store you can edit** (`RelicStore.tsx`): add and remove counterfactual facts, see which entry answered and the state hash return to the empty store's. Optionally load a general-purpose sentence encoder (all-MiniLM-L6-v2 via transformers.js, about 23 MB, fetched only on request) and ask free questions, routed by cosine against the entry's relation keys at the paper's τ = 0.75.
 
 ## Engineering
 

@@ -288,9 +288,7 @@ export default function Hero() {
   const fxCanvas = useRef<HTMLCanvasElement>(null);
   // Shared by the renderer and the particle layer: camera distance and dive progress.
   const cam = useRef({ dist: REST, dive: 0 });
-  const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<{ kind: "fell" | "captured" | "escaped"; orbits: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // The black hole, and the dive into it as the reader scrolls on.
   useEffect(() => {
@@ -625,19 +623,6 @@ export default function Hero() {
     };
   }, []);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const copyInstall = async () => {
-    try {
-      await navigator.clipboard.writeText(h.install);
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard unavailable: the command stays visible to copy by hand */
-    }
-  };
-
   return (
     // The track gives the hero one extra screen of scroll: the hero stays pinned while the camera dives.
     <div ref={track} id="top-track" className="relative">
@@ -669,18 +654,6 @@ export default function Hero() {
                 <SheetLink sheet="research" className="text-ink underline decoration-line-strong underline-offset-[5px] hover:decoration-accent">
                   {h.ctaPrimary}
                 </SheetLink>
-                <button
-                  type="button"
-                  onClick={copyInstall}
-                  aria-label={h.installLabel}
-                  title={h.installLabel}
-                  className="cursor-pointer text-left font-mono text-[13px] break-all text-muted transition-colors hover:text-ink"
-                >
-                  {h.install}
-                  <span aria-live="polite" className="ml-2 font-sans text-[12px] text-accent">
-                    {copied ? h.installCopied : ""}
-                  </span>
-                </button>
               </p>
             </div>
             <p data-hero-note className="pointer-events-auto hidden max-w-[34ch] cursor-auto text-[13px] leading-relaxed text-pretty text-muted select-text lg:block" data-no-print>

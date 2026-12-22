@@ -13,7 +13,7 @@ export function generateStaticParams() {
 const blurb: Record<SectionId, string> = {
   research: en.research.heading,
   projects: "RELIC, goodnight, Weightsmith, FC-NCA, measure and other work by Mehmet Arda Hakbilen (kael valen).",
-  contact: "Contact Mehmet Arda Hakbilen (kael valen) via email, GitHub, LinkedIn, PyPI or crates.io.",
+  contact: "Contact Mehmet Arda Hakbilen (kael valen) via email, GitHub, LinkedIn or PyPI.",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ sheet: SectionId }> }): Promise<Metadata> {

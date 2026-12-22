@@ -20,7 +20,7 @@ for (const theme of ["light", "dark"] as const) {
         Promise.all([...document.fonts].filter((f) => !f.family.includes("Fallback")).map((f) => f.load().catch(() => null))).then(() => document.fonts.ready)
       );
       if (sheet === "research") {
-        await page.locator("#fig-1").scrollIntoViewIfNeeded();
+        await page.locator("#fig-2").scrollIntoViewIfNeeded();
         await expect(page.locator("#recorder-status")).toContainText("Nominal");
         await page.locator(`[data-sheet-id="${sheet}"]`).evaluate((el) => el.scrollIntoView());
       }

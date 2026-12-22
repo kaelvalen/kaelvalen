@@ -109,7 +109,7 @@ test.describe("reduced motion", () => {
 
   test("the recorder computes a whole run and catches the spike", async ({ page }) => {
     await page.goto("/research");
-    const fig = page.locator("#fig-1");
+    const fig = page.locator("#fig-2");
     await fig.scrollIntoViewIfNeeded();
     await expect(page.locator("#recorder-status")).toContainText("Nominal");
     await fig.getByRole("slider").fill("4");
