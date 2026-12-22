@@ -6,8 +6,7 @@ export type Rich = (string | { t: string; href: string })[];
 const WEIGHTSMITH = "https://github.com/kaelvalen/weightsmith";
 const TRAINSCOPE = "https://pypi.org/project/trainscope/";
 const RELIC = "https://github.com/kaelvalen/relic";
-const NOESIS = "https://github.com/kaelvalen/noesis";
-const FINDINGS = "https://github.com/kaelvalen/noesis/blob/main/FINDINGS.md";
+const GOODNIGHT = "https://github.com/kaelvalen/goodnight";
 
 export const en = {
   skip: "Skip to content",
@@ -71,11 +70,8 @@ export const en = {
         ", its post-mortem flight recorder for loss spikes (still on PyPI on its own). On a real loss explosion of a small GPT-2 trained on wikitext-2, its CUSUM change-point detector fired 9 to 11 steps before the loss diverged, and activation kurtosis crossed its baseline 15 to 17 steps before, in 3 of 3 seeds. When a run spikes, Weightsmith outlines on the canvas the node whose layer crossed 3σ first, and the spike story follows the cascade from loss shift to gradient explosion.",
       ],
       [
-        "Before both, ",
-        { t: "NOESIS", href: NOESIS },
-        " tested whether a Titans-style associative memory injected into a frozen LLM's hidden states could teach it new facts. It could not: on a 50-fact benchmark it recalled 0 of 22 held-out facts once the cache was purged (",
-        { t: "FINDINGS.md", href: FINDINGS },
-        "). RELIC started from that result.",
+        { t: "goodnight", href: GOODNIGHT },
+        " is the check before the run. It runs the real training script for a few minutes under probes: it names the line where the first NaN appears, measures how far the learning rate is from diverging, extrapolates memory and disk growth, and reaches the end-of-epoch and checkpoint code in the first minutes instead of the first hours. What it could not check, it lists. It covers a single device; distributed training is not supported yet.",
       ],
     ] as Rich[],
     marginalia: "Notes",
@@ -91,7 +87,7 @@ export const en = {
     links: [
       { label: "github.com/kaelvalen/relic", note: "knowledge updates for frozen LMs", href: RELIC },
       { label: "github.com/kaelvalen/weightsmith", note: "graph to PyTorch, training, diagnosis", href: WEIGHTSMITH },
-      { label: "noesis / FINDINGS.md", note: "continual learning", href: FINDINGS },
+      { label: "github.com/kaelvalen/goodnight", note: "pre-flight check for training runs", href: GOODNIGHT },
     ],
     store: {
       fig: "Fig. 2",
@@ -154,23 +150,16 @@ export const en = {
     status: {
       active: "active",
       PyPI: "PyPI",
-      "crates.io": "crates.io",
       public: "public",
-      closed: "closed",
-      superseded: "superseded",
-      archived: "archived",
     },
     blurbs: {
       relic: "transactional knowledge updates for frozen language models: exact removal and attribution",
       weightsmith: "visual ML workbench: a typed graph compiled to readable PyTorch, local training, and a loss-spike recorder that points at the node",
       trainscope: "the loss-spike flight recorder inside weightsmith, still installable on its own",
-      "latch-lang": "scripting language: a tree-walk interpreter and a bytecode VM behind one frontend",
-      connor: "terminal-native CI/CD runner: TOML config, DAG-parallel execution, no server",
-      noesis: "memory injected into a frozen backbone; closed with a documented negative result",
+      goodnight: "runs your PyTorch training script for a few minutes before the long run and says whether it is safe to go to sleep",
+      "fc-nca": "wildfire spread with a neural cellular automaton that cannot create or regrow fuel; 16k parameters, two satellite benchmarks",
       engram: "hybrid linear-recurrent backbone: Mamba-2 SSD and Gated Delta Rule blocks, 3:1",
       measure: "Claude Code plugin: profile first, prove a speedup with an interleaved A/B benchmark and a bootstrap CI",
-      beyond_transformer: "PULSE: early sequence-architecture prototype, kept as design record",
-      nanonet: "monitoring & control for distributed services, ~70k lines",
     } as Record<string, string>,
     footnote: "No forks. Everything else is on",
     tools: "Most of it is PyTorch, with Triton when there is no way around it. Systems work is in Rust and Go, now and then C++; frontends in TypeScript and React.",
@@ -209,7 +198,7 @@ export const en = {
       contact: { title: "Contact", desc: "Email and links" },
       relic: { title: "relic repository", desc: "Open github.com/kaelvalen/relic in new tab" },
       weightsmith: { title: "weightsmith repository", desc: "Open github.com/kaelvalen/weightsmith in new tab" },
-      noesis: { title: "noesis FINDINGS.md", desc: "Open the negative result on GitHub" },
+      goodnight: { title: "goodnight repository", desc: "Open github.com/kaelvalen/goodnight in new tab" },
       email: { title: "Copy email address to clipboard", desc: "mehmetardahakbilen2005@gmail.com" },
       themeLight: { title: "Switch to the day sky", desc: "The black hole as a photographic plate" },
       themeDark: { title: "Switch to the night sky", desc: "The black hole in its own light" },
@@ -342,11 +331,8 @@ export const tr: Dict = {
         " kaydediyor: loss spike'lar için olay sonrası (post-mortem) çalışan kara kutusu (PyPI'da tek başına da kurulabiliyor). wikitext-2 üzerinde eğitilen küçük bir GPT-2'nin gerçek bir loss patlamasında CUSUM tabanlı değişim noktası (change-point) dedektörü loss ıraksamadan 9 ila 11 adım önce tetiklendi; aktivasyon basıklığı (kurtosis) ise 3 seed'in üçünde de 15 ila 17 adım önce kendi taban çizgisini aştı. Bir eğitimde spike olduğunda Weightsmith, katmanı 3σ'yı ilk aşan node'u canvas'ta çerçeveliyor; spike hikâyesi de loss kaymasından gradyan patlamasına uzanan zinciri izliyor.",
       ],
       [
-        "İkisinden önce ",
-        { t: "NOESIS", href: NOESIS },
-        ", Titans tarzı bir çağrışımsal belleğin (associative memory) dondurulmuş bir LLM'in gizli durumlarına enjekte edilerek ona yeni olgular öğretip öğretemeyeceğini sınadı. Öğretemedi: 50 olguluk benchmark'ta, önbellek temizlendikten sonra ayrılmış 22 olgunun hiçbirini hatırlamadı (",
-        { t: "FINDINGS.md", href: FINDINGS },
-        "). RELIC bu sonuçtan doğdu.",
+        { t: "goodnight", href: GOODNIGHT },
+        " eğitimden önceki kontrol. Gerçek eğitim script'ini birkaç dakika boyunca ölçüm altında çalıştırıyor: ilk NaN'ın çıktığı satırı gösteriyor, learning rate'in ıraksamaya ne kadar yakın olduğunu ölçüyor, bellek ve disk büyümesinin nereye varacağını hesaplıyor, epoch sonu ve checkpoint kodunu saatler sonra değil ilk dakikalarda çalıştırıyor. Kontrol edemediklerini de ayrıca listeliyor. Tek cihazda çalışıyor; dağıtık eğitimi henüz desteklemiyor.",
       ],
     ] as Rich[],
     marginalia: "Notlar",
@@ -362,7 +348,7 @@ export const tr: Dict = {
     links: [
       { label: "github.com/kaelvalen/relic", note: "dondurulmuş dil modelleri için bilgi güncelleme", href: RELIC },
       { label: "github.com/kaelvalen/weightsmith", note: "graph'tan PyTorch'a, eğitim, teşhis", href: WEIGHTSMITH },
-      { label: "noesis / FINDINGS.md", note: "sürekli öğrenme", href: FINDINGS },
+      { label: "github.com/kaelvalen/goodnight", note: "eğitim öncesi kontrol", href: GOODNIGHT },
     ],
     store: {
       fig: "Şekil 2",
@@ -425,23 +411,16 @@ export const tr: Dict = {
     status: {
       active: "aktif",
       PyPI: "PyPI",
-      "crates.io": "crates.io",
       public: "herkese açık",
-      closed: "kapandı",
-      superseded: "yerini yenisi aldı",
-      archived: "arşivlendi",
     },
     blurbs: {
       relic: "dondurulmuş dil modelleri için işlemsel (transactional) bilgi güncelleme: kesin silme ve kaynak gösterme",
       weightsmith: "görsel ML tezgâhı: okunabilir PyTorch'a derlenen tipli bir graph, yerel eğitim ve node'u gösteren bir loss spike kayıt aracı",
       trainscope: "weightsmith'in içindeki loss spike kara kutusu; tek başına da kurulabiliyor",
-      "latch-lang": "betik dili: tek bir ön uç arkasında ağaç yürüten yorumlayıcı ve bytecode VM",
-      connor: "terminalde çalışan CI/CD aracı: TOML yapılandırma, DAG ile paralel yürütme, sunucu yok",
-      noesis: "dondurulmuş omurgaya bellek enjeksiyonu; belgelenmiş olumsuz bir sonuçla kapandı",
+      goodnight: "uzun eğitimden önce PyTorch script'ini birkaç dakika çalıştırıp uyumanın güvenli olup olmadığını söylüyor",
+      "fc-nca": "yakıtı yoktan var edemeyen bir nöral hücresel otomatla orman yangını yayılımı; 16 bin parametre, iki uydu benchmark'ı",
       engram: "hibrit doğrusal-tekrarlı omurga: Mamba-2 SSD ve Gated Delta Rule blokları, 3:1",
       measure: "Claude Code eklentisi: önce profil çıkar, hızlanmayı aralıklı A/B ölçümü ve bootstrap güven aralığıyla kanıtla",
-      beyond_transformer: "PULSE: erken bir dizi mimarisi prototipi, tasarım kaydı olarak tutuluyor",
-      nanonet: "dağıtık servisler için izleme ve kontrol platformu, ~70 bin satır",
     },
     footnote: "Hiçbiri fork değil. Gerisi burada:",
     tools: "Çoğu PyTorch; başka yol kalmayınca Triton. Sistem tarafı Rust ve Go, arada bir C++; arayüzler TypeScript ve React.",
@@ -480,7 +459,7 @@ export const tr: Dict = {
       contact: { title: "İletişim", desc: "E-posta ve bağlantılar" },
       relic: { title: "relic deposu", desc: "github.com/kaelvalen/relic adresini yeni sekmede aç" },
       weightsmith: { title: "weightsmith deposu", desc: "github.com/kaelvalen/weightsmith adresini yeni sekmede aç" },
-      noesis: { title: "noesis FINDINGS.md", desc: "Olumsuz sonucu GitHub'da aç" },
+      goodnight: { title: "goodnight deposu", desc: "github.com/kaelvalen/goodnight adresini yeni sekmede aç" },
       email: { title: "E-posta adresini panoya kopyala", desc: "mehmetardahakbilen2005@gmail.com" },
       themeLight: { title: "Gündüz gökyüzüne geç", desc: "Kara delik, fotoğraf plakası olarak" },
       themeDark: { title: "Gece gökyüzüne geç", desc: "Kara delik, kendi ışığında" },

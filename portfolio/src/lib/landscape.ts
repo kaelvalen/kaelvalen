@@ -4,19 +4,18 @@
  * on it, and the sky over Ankara (is the sun up, how much of the moon is lit).
  */
 
-export type BasinId = "relic" | "weightsmith" | "latch-lang" | "measure" | "connor" | "noesis";
+export type BasinId = "relic" | "weightsmith" | "goodnight" | "fc-nca" | "measure";
 
-/** A Gaussian dent in the surface. A ridge has negative depth: a bump with no minimum under it. */
-export type Basin = { id: BasinId; x: number; y: number; depth: number; width: number; ridge?: boolean };
+/** A Gaussian dent in the surface. */
+export type Basin = { id: BasinId; x: number; y: number; depth: number; width: number };
 
 // Positions are fractions of the map; depths and widths are a composition, not a measurement.
 const WIDE: Basin[] = [
   { id: "relic", x: 0.62, y: 0.36, depth: 1.1, width: 0.01 },
   { id: "weightsmith", x: 0.89, y: 0.42, depth: 0.8, width: 0.008 },
-  { id: "latch-lang", x: 0.44, y: 0.2, depth: 0.55, width: 0.005 },
+  { id: "goodnight", x: 0.44, y: 0.2, depth: 0.55, width: 0.005 },
   { id: "measure", x: 0.86, y: 0.23, depth: 0.45, width: 0.004 },
-  { id: "connor", x: 0.57, y: 0.74, depth: 0.4, width: 0.004 },
-  { id: "noesis", x: 0.71, y: 0.51, depth: -0.55, width: 0.004, ridge: true },
+  { id: "fc-nca", x: 0.57, y: 0.74, depth: 0.4, width: 0.004 },
 ];
 
 // On a tall screen the text sits at the bottom, so the basins gather above it.
@@ -24,10 +23,9 @@ const WIDE: Basin[] = [
 const TALL: Record<BasinId, [number, number]> = {
   relic: [0.42, 0.2],
   weightsmith: [0.88, 0.23],
-  "latch-lang": [0.12, 0.12],
+  goodnight: [0.12, 0.12],
   measure: [0.82, 0.1],
-  connor: [0.13, 0.28],
-  noesis: [0.84, 0.34],
+  "fc-nca": [0.13, 0.28],
 };
 
 export function basinsFor(tall: boolean): Basin[] {
@@ -127,12 +125,12 @@ export function settle(f: Surface, x: number, y: number): Descent {
   }
 }
 
-/** The basin a point has settled in, if it is near one; a ridge never holds anything. */
+/** The basin a point has settled in, if it is near one. */
 export function basinAt(basins: Basin[], x: number, y: number): Basin | null {
   let best: Basin | null = null, d = 0.06;
   for (const b of basins) {
     const dist = Math.hypot(b.x - x, b.y - y);
-    if (!b.ridge && dist < d) {
+    if (dist < d) {
       best = b;
       d = dist;
     }

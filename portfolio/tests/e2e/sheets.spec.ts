@@ -97,7 +97,7 @@ test("command palette search folds Turkish İ and Latin I", async ({ page }) => 
     ["işler", /İşler/],
     ["iletişim", /İletişim/],
     ["relic", /Araştırma/],
-    ["findings", /FINDINGS/],
+    ["goodnight", /goodnight/],
   ] as const) {
     await input.fill(q);
     await expect(page.locator("[role=option]").first()).toContainText(expected);

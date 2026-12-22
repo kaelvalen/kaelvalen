@@ -9,10 +9,9 @@ import SheetLink from "./SheetLink";
 export const BASIN_NAMES: Record<BasinId, string> = {
   relic: "RELIC",
   weightsmith: "Weightsmith",
-  "latch-lang": "latch-lang",
+  goodnight: "goodnight",
+  "fc-nca": "FC-NCA",
   measure: "measure",
-  connor: "connor",
-  noesis: "NOESIS",
 };
 
 // Scene geometry, in Schwarzschild radii (r_s = 1). The camera sits `dist` from the hole and FOCAL

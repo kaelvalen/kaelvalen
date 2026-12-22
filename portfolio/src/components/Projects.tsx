@@ -4,24 +4,21 @@ import { useI18n } from "@/lib/i18n";
 import type { BasinId } from "@/lib/landscape";
 import { BASIN_NAMES } from "./Hero";
 
-type Status = "active" | "PyPI" | "crates.io" | "public" | "closed" | "superseded" | "archived";
+type Status = "active" | "PyPI" | "public";
 type Project = { name: string; stack: string; status: Status; href: string; since?: string };
 
 // The main projects, live things first.
 const onMap: (Project & { id: BasinId })[] = [
   { id: "relic", name: "relic", since: "2026-10", stack: "PyTorch, PEFT", status: "active", href: "https://github.com/kaelvalen/relic" },
   { id: "weightsmith", name: "weightsmith", since: "2026-10", stack: "PyTorch, FastAPI, React", status: "active", href: "https://github.com/kaelvalen/weightsmith" },
-  { id: "latch-lang", name: "latch-lang", since: "2026-02", stack: "Rust", status: "crates.io", href: "https://github.com/kaelvalen/latch-lang" },
+  { id: "goodnight", name: "goodnight", since: "2026-12", stack: "PyTorch", status: "PyPI", href: "https://github.com/kaelvalen/goodnight" },
+  { id: "fc-nca", name: "fc-nca", since: "2026-11", stack: "PyTorch", status: "active", href: "https://github.com/kaelvalen/NCAMGP" },
   { id: "measure", name: "measure", since: "2026-10", stack: "Python, Claude Code", status: "public", href: "https://github.com/kaelvalen/measure" },
-  { id: "connor", name: "connor", since: "2026-04", stack: "Rust", status: "public", href: "https://github.com/kaelvalen/connor" },
-  { id: "noesis", name: "noesis", since: "2026-06", stack: "PyTorch", status: "closed", href: "https://github.com/kaelvalen/noesis" },
 ];
 
 const also: Project[] = [
   { name: "trainscope", since: "2026-05", stack: "Python", status: "PyPI", href: "https://pypi.org/project/trainscope/" },
   { name: "engram", stack: "PyTorch", status: "public", href: "https://github.com/kaelvalen/engram" },
-  { name: "beyond_transformer", stack: "PyTorch", status: "superseded", href: "https://github.com/kaelvalen/beyond_transformer" },
-  { name: "nanonet", stack: "Go, Rust, TypeScript", status: "archived", href: "https://github.com/kaelvalen/nanonet" },
 ];
 
 export default function Projects() {

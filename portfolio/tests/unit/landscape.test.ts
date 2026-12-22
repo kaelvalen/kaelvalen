@@ -24,24 +24,17 @@ for (const tall of [false, true]) {
   const shape = tall ? "tall" : "wide";
 
   test(`a ball dropped near a basin settles in it (${shape} map)`, () => {
-    for (const b of basins.filter((b) => !b.ridge)) {
+    for (const b of basins) {
       const end = settle(f, b.x + 0.02, b.y - 0.015);
       assert.equal(basinAt(basins, end.x, end.y)?.id, b.id, `dropped by ${b.id}`);
       assert.ok(end.steps < 2500, "it comes to rest");
     }
   });
 
-  test(`nothing settles on the NOESIS ridge (${shape} map)`, () => {
-    const ridge = basins.find((b) => b.ridge)!;
-    const end = settle(f, ridge.x + 0.001, ridge.y);
-    assert.ok(Math.hypot(end.x - ridge.x, end.y - ridge.y) > 0.03, "the ball rolls off the ridge");
-  });
-
-  test(`a slice dips through a basin and rises over the ridge (${shape} map)`, () => {
+  test(`a slice dips through every basin (${shape} map)`, () => {
     for (const b of basins) {
       const s = slice(f, b);
-      if (b.ridge) assert.ok(s[30] > Math.min(s[0], s[60]), `${b.id} rises`);
-      else assert.ok(s[30] < Math.max(s[0], s[60]), `${b.id} dips`);
+      assert.ok(s[30] < Math.max(s[0], s[60]), `${b.id} dips`);
     }
   });
 }
