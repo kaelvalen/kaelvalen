@@ -6,12 +6,12 @@ import RelicStore from "./RelicStore";
 import RelicPanel from "./diagram/RelicPanel";
 import FlightRecorder from "./diagram/FlightRecorder";
 
-// The default store on 400 CounterFact and 400 zsRE facts, thresholds per relation (%): the first results table
-// in relic/README.md, in the dictionary's row order. null: not measured.
+// The current default (entry 172) on 400 CounterFact and 400 zsRE facts (%): entry 170 in
+// relic/paper/findings/results.csv, in the dictionary's row order. null: not measured.
 const rows: [number, number | null][] = [
-  [99.5, 97.8],
-  [89.3, 94.3],
-  [18.1, null],
+  [100, 99.3],
+  [78.3, 93],
+  [2.8, null],
 ];
 
 const panel = "overflow-hidden rounded-[3px] border border-line bg-surface";

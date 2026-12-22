@@ -53,10 +53,10 @@ export const en = {
     relic: [
       [
         { t: "RELIC", href: RELIC },
-        " teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 373 KB adapter; the base model never changes, and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to its fact. In a 1,000-fact store, all 100 facts I deleted went back to the base model's answer.",
+        " teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 144 KB adapter; the base model never changes, and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to its fact. When I deleted 100 facts from a store of 400, all 100 went back to the base model's answer.",
       ],
       [
-        "The open problem is leakage: 18.1% of natural questions about a closely related attribute of a stored subject get the stored answer. This version also missed a margin I had registered beforehand. An earlier one, which put each fact in the prompt as a note, answers 2.0 points more CounterFact paraphrases (lower bound −4.5, margin −3). I kept the simpler design, where a question sent to the wrong fact does less damage.",
+        "This version missed one of its eight registered criteria: it answers 78.3% of CounterFact paraphrases, and the bar was 80%. On the same facts the previous version answers 8.5 points more, but does more damage when a question reaches the wrong fact: it keeps 57.8% of the base model's correct answers, against 79.7% now. I made the new one the default. The open problem is leakage to closely related questions: an earlier setting of this recipe gave the stored answer to 12.2% of them, and the current one has not been measured yet.",
       ],
     ] as Rich[],
     details: "How it works, and the fine print",
@@ -77,9 +77,9 @@ export const en = {
     figRecorder: "Fig. 2",
     figRecorderCaption: "The recorder's detector on a simulated run. Raise the learning rate and see whether the alarm comes before the spike.",
     notes: [
-      "removal is deletion: on the 1,000-fact CounterFact store all 100 removed facts return to the base model's answer, the other facts keep 99.8% of theirs, and a removal takes about 1.7 ms.",
-      "the divergence check uses 40 held-out canary prompts; the two training prompts understate an adapter's effect about seventeen-fold.",
-      "the adapter is rank 2 on q_proj and v_proj in all 28 layers, trained with LoRA+ and stored in int8: 373 KB, 23 times smaller than the rank-16 adapters of the earlier stores. On fresh facts 4.8% need a retry on the ladder, and 1 of 800 got no entry at all.",
+      "removal is deletion: in both 400-fact stores all 100 removed facts return to the base model's answer, the text of the other answers does not change, and a removal takes about 6 ms.",
+      "the divergence check uses 40 held-out canary prompts, under the same system prompt that serves the answers. In calibration it rejected all 75 adapters that were damaged on purpose.",
+      "the adapter is rank 2 on the MLP down_proj of layers 20 to 25, trained with LoRA+ and stored in int8: 144 KB, against 373 KB for the previous version. A write takes 1.9 s at the median, against 9.7 s.",
       "the relation encoder generalises: paraphrase routing is 0.988 on phrasings it was trained on, 0.960 on unseen phrasings and 0.838 on relations it never saw.",
       "for comparison, on edit prompts under the chat template GRACE answers 2.5% and WISE 12.5% after its merge (EasyEdit, 200 sequential edits), and neither can remove a single edit.",
     ],
@@ -123,9 +123,9 @@ export const en = {
       note: "A toy that runs in your browser: hand-written relation keys stand in for the trained relation encoder, and the answers are fixed. The add, serve and remove logic follows the paper.",
     },
     benchFig: "Table 1",
-    benchTitle: "The current store on 800 facts no design decision had seen (400 per dataset), in %. Qwen2.5-1.5B-Instruct, pre-registered.",
+    benchTitle: "The current version on 800 facts no design decision had seen (400 per dataset), in %. Qwen2.5-1.5B-Instruct, pre-registered.",
     benchReading: "reading",
-    benchRows: ["Edit prompts answered", "Paraphrases answered", "Closely related questions that wrongly get the stored answer"],
+    benchRows: ["Edit prompts answered", "Paraphrases answered", "Questions about another relation of the subject that wrongly get the stored answer"],
   },
 
   projects: {
@@ -201,9 +201,9 @@ export const en = {
       steps: {
         add: [
           { title: "Rewrite the prompt", desc: "The frozen base model writes up to three rewrites of the fact's edit prompt. With the teaching sentence and the edit prompt they are the training pairs.", spec: "teach + edit prompt + ≤ 3 rewrites" },
-          { title: "Train an adapter", desc: "A LoRA+ adapter on q_proj and v_proj in every layer is trained from a fresh copy of the base, with a KL penalty toward the base on two anchor prompts, and stored in int8.", spec: "L(δ) = CE + λ·KL(p₀ ‖ p₀⊕δ); r = 2, 373 KB" },
-          { title: "Check divergence", desc: "The candidate is scored by symmetric KL on 40 held-out canary prompts and accepted only below the limit κ, the 99th percentile of benign adapters.", spec: "accept if D(δ) ≤ κ = 0.968" },
-          { title: "Retry if rejected", desc: "A rejected candidate is retrained with another seed, then with a KL weight from 2 to 16, then with the first recipe. The first rung under κ is kept; if none passes, nothing is committed.", spec: "4.8% of fresh facts retry" },
+          { title: "Train an adapter", desc: "A LoRA+ adapter on the MLP down_proj of layers 20 to 25 is trained from a fresh copy of the base: a hinge on the first answer token, cross-entropy on the rest, and KL penalties toward the base. It is stored in int8.", spec: "L(δ) = hinge₁ + CE₂₊ + λ·KL; r = 2, 144 KB" },
+          { title: "Check divergence", desc: "The candidate is scored by symmetric KL on 40 held-out canary prompts and accepted only below the limit κ, the 99th percentile of benign adapters.", spec: "accept if D(δ) ≤ κ = 1.029" },
+          { title: "Retry if needed", desc: "An adapter that misses its own prompt is trained for more steps. One above κ is retrained with another seed, then with a KL weight from 2 to 16, then with the first recipe. If none passes, nothing is committed.", spec: "22 of 400 zsRE facts needed more steps" },
           { title: "Commit", desc: "The entry is stored with its relation key; the log records its id, D, the training time and the state hash.", spec: "S ← S ∪ {(i, δ, key)}; log(add, i, h(S))" },
         ],
         serve: [
@@ -213,8 +213,8 @@ export const en = {
           { title: "Answer and attribute", desc: "At most one entry is applied: its adapter in a LoRA slot, with no stored text in the prompt. The answer reports which entry produced it.", spec: "return (f(q; θ₀ ⊕ δ_j), j)" },
         ],
         remove: [
-          { title: "Delete the entry", desc: "Removing a fact deletes its adapter. Removal by content deletes every entry with the same subject and answer.", spec: "S ← S \\ {i}; about 1.7 ms" },
-          { title: "The base answer returns", desc: "With nothing left to route to, questions about the fact get the frozen base model's answer again.", spec: "CounterFact: 100 of 100 removed facts" },
+          { title: "Delete the entry", desc: "Removing a fact deletes its adapter. Removal by content deletes every entry with the same subject and answer.", spec: "S ← S \\ {i}; about 6 ms" },
+          { title: "The base answer returns", desc: "With nothing left to route to, questions about the fact get the frozen base model's answer again.", spec: "CounterFact and zsRE: 100 of 100 each" },
           { title: "Log the removal", desc: "The log records the removal with the new state hash.", spec: "log(remove, i, h(S))" },
         ],
       },
@@ -296,10 +296,10 @@ export const tr: Dict = {
     relic: [
       [
         { t: "RELIC", href: RELIC },
-        " dondurulmuş bir dil modeline yeni bir olgu öğretiyor, sonra o olguyu kesin olarak silebiliyor. Her olgu 373 KB'lık ayrı bir adapter; temel model hiç değişmiyor, prompt'a kayıtlı metin girmiyor. Yönlendirici her soruya en fazla bir olgu uyguladığı için her cevabın hangi olgudan geldiği belli. 1.000 olguluk depoda sildiğim 100 olgunun hepsi temel modelin cevabına döndü.",
+        " dondurulmuş bir dil modeline yeni bir olgu öğretiyor, sonra o olguyu kesin olarak silebiliyor. Her olgu 144 KB'lık ayrı bir adapter; temel model hiç değişmiyor, prompt'a kayıtlı metin girmiyor. Yönlendirici her soruya en fazla bir olgu uyguladığı için her cevabın hangi olgudan geldiği belli. 400 olguluk depodan sildiğim 100 olgunun hepsi temel modelin cevabına döndü.",
       ],
       [
-        "Açık problem sızıntı: kayıtlı bir öznenin yakın bir özelliğini soran doğal soruların %18,1'i kayıtlı cevabı alıyor. Bu sürüm, önceden kaydettiğim bir marjı da tutturamadı. Her olguyu prompt'a not olarak ekleyen önceki sürüm, CounterFact parafrazlarının 2,0 puan fazlasını yanıtlıyor (alt sınır −4,5, marj −3). Yine de sade tasarımda kaldım, çünkü yanlış olguya giden bir soru burada daha az zarar veriyor.",
+        "Bu sürüm, önceden kaydettiğim sekiz ölçütten birini tutturamadı: CounterFact parafrazlarının %78,3'ünü yanıtlıyor, sınır %80'di. Aynı olgularda önceki sürüm 8,5 puan fazlasını yanıtlıyor, ama soru yanlış olguya gittiğinde daha çok zarar veriyor: temel modelin doğru cevaplarının %57,8'ini koruyor, yenisi %79,7'sini. Varsayılan olarak yenisini seçtim. Açık problem, yakın sorulara sızıntı: bu tarifin önceki bir ayarı bu soruların %12,2'sine kayıtlı cevabı veriyordu, şimdiki ayarda henüz ölçülmedi.",
       ],
     ] as Rich[],
     details: "Nasıl çalışıyor, ayrıntılar",
@@ -320,9 +320,9 @@ export const tr: Dict = {
     figRecorder: "Şekil 2",
     figRecorderCaption: "Kayıt aracının dedektörü simüle bir eğitimde. Learning rate'i yükselt, alarmın spike'tan önce gelip gelmediğine bak.",
     notes: [
-      "silmek, kaydı silmek demek: 1.000 olguluk CounterFact deposunda silinen 100 olgunun tamamı temel modelin cevabına geri dönüyor, diğer olgular cevaplarının %99,8'ini koruyor; tek bir silme yaklaşık 1,7 ms sürüyor.",
-      "ıraksama denetimi ayrılmış 40 canary prompt kullanıyor; eğitimde kullanılan iki prompt, bir adapter'ın etkisini yaklaşık on yedi kat küçük gösteriyor.",
-      "adapter 28 katmanın hepsinde q_proj ve v_proj üzerinde rank 2, LoRA+ ile eğitiliyor ve int8 olarak saklanıyor: 373 KB, önceki depolardaki rank-16 adapter'lardan 23 kat küçük. Yeni olguların %4,8'i merdivende yeniden denemeye ihtiyaç duyuyor; 800 olgudan 1'i hiç kayıt alamadı.",
+      "silmek, kaydı silmek demek: 400 olguluk iki depoda da silinen 100 olgunun tamamı temel modelin cevabına dönüyor, diğer cevapların metni değişmiyor; tek bir silme yaklaşık 6 ms sürüyor.",
+      "ıraksama denetimi ayrılmış 40 canary prompt kullanıyor ve cevapların sunulduğu sistem prompt'uyla çalışıyor. Kalibrasyonda bilerek bozulmuş 75 adapter'ın hepsini reddetti.",
+      "adapter 20-25. katmanların MLP down_proj'unda rank 2, LoRA+ ile eğitiliyor ve int8 olarak saklanıyor: 144 KB, önceki sürümde 373 KB'tı. Bir yazma ortanca 1,9 saniye sürüyor, önceden 9,7 saniyeydi.",
       "ilişki kodlayıcısı genelleşiyor: parafraz yönlendirmesi eğitildiği ifadelerde 0,988, görmediği ifadelerde 0,960, hiç görmediği ilişkilerde 0,838.",
       "karşılaştırma için: sohbet şablonunda düzenleme prompt'larında GRACE %2,5, WISE ise birleştirmeden sonra %12,5 doğru yanıtlıyor (EasyEdit, 200 ardışık düzenleme); ikisi de tek bir düzenlemeyi geri alamıyor.",
     ],
@@ -366,9 +366,9 @@ export const tr: Dict = {
       note: "Tarayıcında çalışan basit bir model: eğitilmiş ilişki kodlayıcısı (relation encoder) yerine elle yazılmış ilişki anahtarları kullanılıyor ve cevaplar sabit. Ekleme, sorgulama ve silme mantığı makaledekiyle aynı.",
     },
     benchFig: "Tablo 1",
-    benchTitle: "Şimdiki depo, hiçbir tasarım kararında görülmemiş 800 olguda (veri seti başına 400), %. Qwen2.5-1.5B-Instruct, ön kayıtlı.",
+    benchTitle: "Şimdiki sürüm, hiçbir tasarım kararında görülmemiş 800 olguda (veri seti başına 400), %. Qwen2.5-1.5B-Instruct, ön kayıtlı.",
     benchReading: "ölçüm",
-    benchRows: ["Yanıtlanan düzenleme prompt'ları", "Yanıtlanan parafrazlar", "Yanlışlıkla kayıtlı cevabı alan yakın sorular"],
+    benchRows: ["Yanıtlanan düzenleme prompt'ları", "Yanıtlanan parafrazlar", "Öznenin başka bir ilişkisini sorup yanlışlıkla kayıtlı cevabı alan sorular"],
   },
 
   projects: {
@@ -444,9 +444,9 @@ export const tr: Dict = {
       steps: {
         add: [
           { title: "Prompt'u yeniden yaz", desc: "Dondurulmuş temel model, olgunun düzenleme prompt'unu (edit prompt) en fazla üç kez yeniden yazıyor. Öğretim cümlesi ve düzenleme prompt'uyla birlikte bunlar eğitim çiftlerini oluşturuyor.", spec: "öğretim + düzenleme prompt'u + ≤ 3 yeniden yazım" },
-          { title: "Adapter eğit", desc: "Her katmanda q_proj ve v_proj üzerinde bir LoRA+ adapter, temel modelin temiz bir kopyasından başlanarak, iki çapa (anchor) prompt'ta temel modele doğru KL cezasıyla eğitiliyor ve int8 olarak saklanıyor.", spec: "L(δ) = CE + λ·KL(p₀ ‖ p₀⊕δ); r = 2, 373 KB" },
-          { title: "Iraksamayı denetle", desc: "Aday adapter, ayrılmış 40 canary prompt üzerinde simetrik KL ile puanlanıyor ve yalnızca zararsız adapter'ların 99. yüzdeliği olan κ sınırının altındaysa kabul ediliyor.", spec: "D(δ) ≤ κ = 0,968 ise kabul et" },
-          { title: "Reddedilirse yeniden dene", desc: "Reddedilen aday önce başka bir seed'le, sonra 2'den 16'ya KL ağırlığıyla, en son ilk tarifle yeniden eğitiliyor. κ'nın altına inen ilk basamak tutuluyor; hiçbiri geçmezse hiçbir şey kaydedilmiyor.", spec: "yeni olguların %4,8'i yeniden deneniyor" },
+          { title: "Adapter eğit", desc: "20-25. katmanların MLP down_proj'unda bir LoRA+ adapter, temel modelin temiz bir kopyasından başlanarak eğitiliyor: cevabın ilk token'ında hinge, kalanında çapraz entropi, bir de temel modele doğru KL cezaları. int8 olarak saklanıyor.", spec: "L(δ) = hinge₁ + CE₂₊ + λ·KL; r = 2, 144 KB" },
+          { title: "Iraksamayı denetle", desc: "Aday adapter, ayrılmış 40 canary prompt üzerinde simetrik KL ile puanlanıyor ve yalnızca zararsız adapter'ların 99. yüzdeliği olan κ sınırının altındaysa kabul ediliyor.", spec: "D(δ) ≤ κ = 1,029 ise kabul et" },
+          { title: "Gerekirse yeniden dene", desc: "Kendi prompt'unu yanıtlayamayan adapter daha çok adımla eğitiliyor. κ'nın üstünde kalan önce başka bir seed'le, sonra 2'den 16'ya KL ağırlığıyla, en son ilk tarifle yeniden eğitiliyor. Hiçbiri geçmezse hiçbir şey kaydedilmiyor.", spec: "400 zsRE olgusundan 22'si daha çok adım istedi" },
           { title: "Kaydet (commit)", desc: "Kayıt, ilişki anahtarıyla birlikte saklanıyor; günlük (log) kaydın kimliğini, D değerini, eğitim süresini ve durum özetini tutuyor.", spec: "S ← S ∪ {(i, δ, key)}; log(add, i, h(S))" },
         ],
         serve: [
@@ -456,8 +456,8 @@ export const tr: Dict = {
           { title: "Yanıtla ve kaynağı göster", desc: "En fazla bir kayıt uygulanıyor: kaydın adapter'ı bir LoRA yuvasına yerleştiriliyor, prompt'a kayıtlı metin girmiyor. Cevap, onu üreten kaydı da bildiriyor.", spec: "return (f(q; θ₀ ⊕ δ_j), j)" },
         ],
         remove: [
-          { title: "Kaydı sil", desc: "Bir olguyu silmek, adapter'ını silmek demek. İçeriğe göre silme ise aynı özne ve cevaba sahip tüm kayıtları kaldırıyor.", spec: "S ← S \\ {i}; yaklaşık 1,7 ms" },
-          { title: "Temel cevap geri döner", desc: "Yönlendirilecek bir kayıt kalmadığında, olguyla ilgili sorular yeniden dondurulmuş temel modelin cevabını alıyor.", spec: "CounterFact: silinen 100 olgunun 100'ü" },
+          { title: "Kaydı sil", desc: "Bir olguyu silmek, adapter'ını silmek demek. İçeriğe göre silme ise aynı özne ve cevaba sahip tüm kayıtları kaldırıyor.", spec: "S ← S \\ {i}; yaklaşık 6 ms" },
+          { title: "Temel cevap geri döner", desc: "Yönlendirilecek bir kayıt kalmadığında, olguyla ilgili sorular yeniden dondurulmuş temel modelin cevabını alıyor.", spec: "CounterFact ve zsRE: ikisinde de 100'de 100" },
           { title: "Silmeyi günlüğe yaz", desc: "Günlük, silme işlemini yeni durum özetiyle birlikte kaydediyor.", spec: "log(remove, i, h(S))" },
         ],
       },

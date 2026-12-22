@@ -6,15 +6,15 @@ I work on ML systems: catching training runs before they fail, and changing what
 
 ## [RELIC](https://github.com/kaelvalen/relic)
 
-Teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 373 KB adapter; the base model never changes and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to the fact behind it.
+Teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 144 KB adapter; the base model never changes and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to the fact behind it.
 
 | Qwen2.5-1.5B-Instruct, 800 unseen facts | CounterFact | zsRE |
 | :-- | --: | --: |
-| Edit prompts answered | 99.5% | 97.8% |
-| Paraphrases answered | 89.3% | 94.3% |
-| Closely related questions that wrongly get the stored answer | 18.1% | not measured |
+| Edit prompts answered | 100% | 99.3% |
+| Paraphrases answered | 78.3% | 93.0% |
+| Questions about another relation of the subject that wrongly get the stored answer | 2.8% | not measured |
 
-The last row is the open problem. Every experiment was pre-registered, and the [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
+This test was pre-registered and missed one of its eight criteria: CounterFact paraphrases, where the bar was 80%. The previous version answers 8.5 points more of them, but does more damage when a question reaches the wrong fact: it keeps 57.8% of the base model's correct answers, against 79.7% now. The [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
 
 ## [goodnight](https://github.com/kaelvalen/goodnight)
 
