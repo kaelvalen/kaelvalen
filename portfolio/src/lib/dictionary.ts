@@ -162,7 +162,7 @@ export const en = {
       measure: "Claude Code plugin: profile first, prove a speedup with an interleaved A/B benchmark and a bootstrap CI",
     } as Record<string, string>,
     footnote: "No forks. Everything else is on",
-    tools: "Most of it is PyTorch, with Triton when there is no way around it. Systems work is in Rust and Go, now and then C++; frontends in TypeScript and React.",
+    tools: "Most of it is PyTorch, with Triton when there is no way around it. Frontends are in TypeScript and React.",
   },
 
   contact: {
@@ -423,7 +423,7 @@ export const tr: Dict = {
       measure: "Claude Code eklentisi: önce profil çıkar, hızlanmayı aralıklı A/B ölçümü ve bootstrap güven aralığıyla kanıtla",
     },
     footnote: "Hiçbiri fork değil. Gerisi burada:",
-    tools: "Çoğu PyTorch; başka yol kalmayınca Triton. Sistem tarafı Rust ve Go, arada bir C++; arayüzler TypeScript ve React.",
+    tools: "Çoğu PyTorch; başka yol kalmayınca Triton. Arayüzler TypeScript ve React.",
   },
 
   contact: {

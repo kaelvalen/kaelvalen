@@ -54,7 +54,7 @@ Every run is recorded by [trainscope](https://pypi.org/project/trainscope/), its
 
 ## Stack
 
-PyTorch for ML work, with Hugging Face Transformers and PEFT for the language-model experiments and Triton when there is no way around it. Rust and Go for systems (now and then C++), TypeScript and React for frontends.
+PyTorch for ML work, with Hugging Face Transformers and PEFT for the language-model experiments and Triton when there is no way around it. TypeScript and React for frontends.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/kaelvalen/kaelvalen/metrics/github-metrics.svg" width="85%" alt="GitHub metrics" />
