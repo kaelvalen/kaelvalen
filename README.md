@@ -6,15 +6,16 @@ I work on ML systems: catching training runs before they fail, and changing what
 
 ## [RELIC](https://github.com/kaelvalen/relic)
 
-Teaches a frozen language model a new fact and can later remove it exactly. Each fact is its own 144 KB adapter; the base model never changes and no stored text enters the prompt. A router applies at most one fact per question, so every answer can be traced to the fact behind it.
+Gives a frozen language model a new fact and can take it back exactly. A second network reads the fact once and writes two things: a small weight part that makes the model say it, and a key that decides which questions switch the part on. The base model never changes and no text is added to its prompt. A fact takes about 50 KB and 0.09 s to write.
 
-| Qwen2.5-1.5B-Instruct, 800 unseen facts | CounterFact | zsRE |
+| Qwen2.5-1.5B-Instruct, 2000 facts stored at once | RELIC | Unedited |
 | :-- | --: | --: |
-| Edit prompts answered | 100% | 99.3% |
-| Paraphrases answered | 78.3% | 93.0% |
-| Questions about another relation of the subject that wrongly get the stored answer | 2.8% | not measured |
+| Says the fact on the sentence it was written with | 99.8% | 1.1% |
+| Says it in another wording | 98.9% | 0.6% |
+| Same subject, another fact: answer unchanged | 95.5% | |
+| All facts removed: every answer is the unedited one | 100% | |
 
-This test was pre-registered and missed one of its eight criteria: CounterFact paraphrases, where the bar was 80%. The previous version answers 8.5 points more of them, but does more damage when a question reaches the wrong fact: it keeps 57.8% of the base model's correct answers, against 79.7% now. The [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
+These are development readings; this version's exam on untouched facts is still to come. It is weaker on answers it never saw in training, where the network alone manages about 60% and the rest have to be trained, and on questions in Turkish, where 24% get the fact. The [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
 
 ## [goodnight](https://github.com/kaelvalen/goodnight)
 
@@ -31,6 +32,6 @@ A visual workbench for model architectures: draw a typed graph, get readable PyT
 
 ## Also
 
-- [FC-NCA](https://github.com/kaelvalen/NCAMGP): wildfire spread with a small neural cellular automaton that cannot create or regrow fuel.
+- [FC-NCA](https://github.com/kaelvalen/NCAMGP): a small neural cellular automaton that models wildfire, tested inside a planner that decides where to clear fuel. Its plans had the lowest regret of six models in two simulators.
 - [engram](https://github.com/kaelvalen/engram): one Mamba-2 and Gated Delta Rule backbone, tested on ECG, speech and images.
 - [measure](https://github.com/kaelvalen/measure): Claude Code plugin that accepts a speedup only when an A/B benchmark proves it.
