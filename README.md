@@ -6,16 +6,16 @@ I work on ML systems: catching training runs before they fail, and changing what
 
 ## [RELIC](https://github.com/kaelvalen/relic)
 
-Gives a frozen language model a new fact and can take it back exactly. A second network reads the fact once and writes two things: a small weight part that makes the model say it, and a key that decides which questions switch the part on. The base model never changes and no text is added to its prompt. A fact takes about 50 KB and 0.09 s to write.
+Gives a frozen language model a new fact and can take it back exactly. A second network reads the fact once and writes two things: a small weight part that makes the model say it, and a key that decides which questions switch the part on. The base model never changes and no text is added to its prompt. A fact takes about 57 KB and 0.11 s to write.
 
-| Qwen2.5-1.5B-Instruct, 2000 facts stored at once | RELIC | Unedited |
+| Gemma 2 2B, 2000 facts stored at once | RELIC | Unedited |
 | :-- | --: | --: |
-| Says the fact on the sentence it was written with | 99.8% | 1.1% |
-| Says it in another wording | 98.9% | 0.6% |
-| Same subject, another fact: answer unchanged | 95.5% | |
+| Says the fact on the sentence it was written with | 100% | 1.2% |
+| Says it in another wording | 99.0% | 0.8% |
+| Same subject, another fact: answer unchanged | 96.0% | |
 | All facts removed: every answer is the unedited one | 100% | |
 
-These are development readings; this version's exam on untouched facts is still to come. It is weaker on answers it never saw in training, where the network alone manages about 60% and the rest have to be trained, and on questions in Turkish, where 24% get the fact. The [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
+These are development readings; this version's exam on untouched facts is still to come. It is weaker on answers it never saw in training, where the network alone manages about half and the rest have to be trained, and on questions in Turkish, which it was never trained on, where 68% get the fact (823 other facts). The [repo](https://github.com/kaelvalen/relic) records the predictions that failed too.
 
 ## [goodnight](https://github.com/kaelvalen/goodnight)
 
