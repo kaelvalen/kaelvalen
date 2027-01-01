@@ -3,7 +3,7 @@ export type Locale = "en" | "tr";
 /** Paragraph made of plain strings and inline links. */
 export type Rich = (string | { t: string; href: string })[];
 
-const FORESHOCK = "https://github.com/kaelvalen/foreshock";
+const FORESHOCK = "https://github.com/richoch-et/foreshock";
 const TRAINSCOPE = "https://pypi.org/project/trainscope/";
 const RELIC = "https://github.com/kaelvalen/relic";
 const GOODNIGHT = "https://github.com/kaelvalen/goodnight";
@@ -188,7 +188,7 @@ export const en = {
       projects: { title: "Work", desc: "Every project, the live ones first" },
       contact: { title: "Contact", desc: "Email and links" },
       relic: { title: "relic repository", desc: "Open github.com/kaelvalen/relic in new tab" },
-      foreshock: { title: "foreshock repository", desc: "Open github.com/kaelvalen/foreshock in new tab" },
+      foreshock: { title: "foreshock repository", desc: "Open github.com/richoch-et/foreshock in new tab" },
       goodnight: { title: "goodnight repository", desc: "Open github.com/kaelvalen/goodnight in new tab" },
       email: { title: "Copy email address to clipboard", desc: "mehmetardahakbilen2005@gmail.com" },
       themeLight: { title: "Switch to the day sky", desc: "The black hole as a photographic plate" },
@@ -434,7 +434,7 @@ export const tr: Dict = {
       projects: { title: "İşler", desc: "Bütün projeler, önce yaşayanlar" },
       contact: { title: "İletişim", desc: "E-posta ve bağlantılar" },
       relic: { title: "relic deposu", desc: "github.com/kaelvalen/relic adresini yeni sekmede aç" },
-      foreshock: { title: "foreshock deposu", desc: "github.com/kaelvalen/foreshock adresini yeni sekmede aç" },
+      foreshock: { title: "foreshock deposu", desc: "github.com/richoch-et/foreshock adresini yeni sekmede aç" },
       goodnight: { title: "goodnight deposu", desc: "github.com/kaelvalen/goodnight adresini yeni sekmede aç" },
       email: { title: "E-posta adresini panoya kopyala", desc: "mehmetardahakbilen2005@gmail.com" },
       themeLight: { title: "Gündüz gökyüzüne geç", desc: "Kara delik, fotoğraf plakası olarak" },

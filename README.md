@@ -26,7 +26,7 @@ pip install goodnight
 goodnight train.py
 ```
 
-## [Foreshock](https://github.com/kaelvalen/foreshock)
+## [Foreshock](https://github.com/richoch-et/foreshock)
 
 A visual workbench for model architectures: draw a typed graph, get readable PyTorch, train it on a local GPU. Its recorder, [trainscope](https://pypi.org/project/trainscope/), explains loss spikes and marks the node where the trouble started.
 
