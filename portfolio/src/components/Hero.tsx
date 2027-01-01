@@ -8,7 +8,7 @@ import SheetLink from "./SheetLink";
 
 export const BASIN_NAMES: Record<BasinId, string> = {
   relic: "RELIC",
-  weightsmith: "Weightsmith",
+  foreshock: "Foreshock",
   goodnight: "goodnight",
   "fc-nca": "FC-NCA",
   measure: "measure",

@@ -9,8 +9,8 @@ type Project = { name: string; stack: string; status: Status; href: string; sinc
 
 // The main projects, live things first.
 const onMap: (Project & { id: BasinId })[] = [
-  { id: "relic", name: "relic", since: "2026-10", stack: "PyTorch, PEFT", status: "active", href: "https://github.com/kaelvalen/relic" },
-  { id: "weightsmith", name: "weightsmith", since: "2026-10", stack: "PyTorch, FastAPI, React", status: "active", href: "https://github.com/kaelvalen/weightsmith" },
+  { id: "relic", name: "relic", since: "2026-10", stack: "PyTorch", status: "active", href: "https://github.com/kaelvalen/relic" },
+  { id: "foreshock", name: "foreshock", since: "2026-10", stack: "PyTorch, FastAPI, React", status: "PyPI", href: "https://github.com/kaelvalen/foreshock" },
   { id: "goodnight", name: "goodnight", since: "2026-12", stack: "PyTorch", status: "PyPI", href: "https://github.com/kaelvalen/goodnight" },
   { id: "fc-nca", name: "fc-nca", since: "2026-11", stack: "PyTorch", status: "active", href: "https://github.com/kaelvalen/NCAMGP" },
   { id: "measure", name: "measure", since: "2026-10", stack: "Python, Claude Code", status: "public", href: "https://github.com/kaelvalen/measure" },

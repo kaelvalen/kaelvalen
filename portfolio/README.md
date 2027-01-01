@@ -1,6 +1,6 @@
 # kaelvalen · Personal Research Portfolio
 
-Personal academic and research portfolio website for **Mehmet Arda Hakbilen (kael valen)**: Weightsmith (graph → readable PyTorch → local training → loss-spike diagnosis, with the trainscope recorder inside), RELIC (transactional knowledge updates for frozen language models), goodnight (a pre-flight check for training runs) and FC-NCA (fuel-constrained wildfire spread).
+Personal academic and research portfolio website for **Mehmet Arda Hakbilen (kael valen)**: Foreshock (graph → readable PyTorch → local training → loss-spike diagnosis, with the trainscope recorder inside), RELIC (revocable knowledge updates for frozen language models), goodnight (a pre-flight check for training runs) and FC-NCA (fuel-constrained wildfire spread).
 
 Live: [kaelvalen.vercel.app](https://kaelvalen.vercel.app)
 

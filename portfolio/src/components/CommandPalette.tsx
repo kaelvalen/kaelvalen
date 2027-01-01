@@ -57,7 +57,7 @@ export default function CommandPalette() {
       { id: "nav-research", ...i.research, category: "navigation", action: go("research") },
       { id: "nav-contact", ...i.contact, category: "navigation", action: go("contact") },
       { id: "repo-relic", ...i.relic, category: "repositories", action: ext("https://github.com/kaelvalen/relic") },
-      { id: "repo-weightsmith", ...i.weightsmith, category: "repositories", action: ext("https://github.com/kaelvalen/weightsmith") },
+      { id: "repo-foreshock", ...i.foreshock, category: "repositories", action: ext("https://github.com/kaelvalen/foreshock") },
       { id: "repo-goodnight", ...i.goodnight, category: "repositories", action: ext("https://github.com/kaelvalen/goodnight") },
       {
         id: "act-copy-email",

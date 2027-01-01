@@ -6,12 +6,13 @@ import RelicStore from "./RelicStore";
 import RelicPanel from "./diagram/RelicPanel";
 import FlightRecorder from "./diagram/FlightRecorder";
 
-// The current default (entry 172) on 400 CounterFact and 400 zsRE facts (%): entry 170 in
-// relic/paper/findings/results.csv, in the dictionary's row order. null: not measured.
+// Development readings on Gemma 2 2B, 2,000 facts stored at once (%): relic/README.md (entries 202 and 205),
+// in the dictionary's row order. null: not applicable.
 const rows: [number, number | null][] = [
-  [100, 99.3],
-  [78.3, 93],
-  [2.8, null],
+  [100, 1.2],
+  [99.0, 0.8],
+  [96.0, null],
+  [100, null],
 ];
 
 const panel = "overflow-hidden rounded-[3px] border border-line bg-surface";
@@ -49,21 +50,21 @@ export default function Research() {
                   {r.benchReading}
                 </th>
                 <th scope="col" className="py-2 pr-4 text-right font-semibold">
-                  CounterFact
+                  RELIC
                 </th>
                 <th scope="col" className="py-2 text-right font-semibold">
-                  zsRE
+                  {r.benchUnedited}
                 </th>
               </tr>
             </thead>
             <tbody>
-              {rows.map(([counterfact, zsre], i) => (
+              {rows.map(([relicVal, baseVal], i) => (
                 <tr key={r.benchRows[i]} className="border-b border-line align-top">
                   <th scope="row" className="py-3 pr-4 text-left font-normal text-ink-soft text-pretty">
                     {r.benchRows[i]}
                   </th>
-                  <td className="py-3 pr-4 text-right text-ink tabular-nums">{fmt(counterfact)}</td>
-                  <td className={`py-3 text-right tabular-nums ${zsre === null ? "text-muted" : "text-ink"}`}>{fmt(zsre)}</td>
+                  <td className="py-3 pr-4 text-right text-ink tabular-nums">{fmt(relicVal)}</td>
+                  <td className={`py-3 text-right tabular-nums ${baseVal === null ? "text-muted" : "text-ink"}`}>{fmt(baseVal)}</td>
                 </tr>
               ))}
             </tbody>
